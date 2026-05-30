@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    expose:
+      - "5000"
+    environment:
+      - FLASK_APP=app.main
+      - DB_PATH=/data/app.db
+    volumes:
+      - dbdata:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  dbdata:
